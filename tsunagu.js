@@ -5,14 +5,39 @@ async function populate() {
 
   const response = await fetch(request);
   const superHeroes = await response.json();
+  
   console.log(superHeroes);
-
+  return superHeroes;
 //   populateHeader(superHeroes);
 //   populateHeroes(superHeroes);
   // return superHeroes;
 }
-populate();
 
+// async function populateHeader() {
+//   const a = await populate();
+//   console.log(populateHeader());
+//   return a;
+// }
+
+
+async function main(id) {
+  const a = await populate();
+  console.log(a);
+  for (let i = 0; i < a.length; i++){
+    if (a[i].id == id){
+      const iconElement = document.getElementById('icon');
+      iconElement.src = a[i].icon;
+      const nameElement = document.getElementById('name');
+      nameElement.innerText = a[i].name;
+      const balanceElement = document.getElementById('balance');
+      balanceElement.innerText = a[i].balance;
+    }
+    }
+}
+
+main(10003);
+// const errorsElement = document.getElementById('name');
+// errorsElement.innerText = "";
 
 // const records = await populate();
 // console.log(records);
