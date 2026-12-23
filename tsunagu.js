@@ -35,7 +35,12 @@ async function main(id) {
     }
 }
 
-main(10003);
+console.log(document.location.href)
+console.log(decodeURIComponent(document.location.href))
+console.log(new URL(decodeURIComponent(document.location.href)).searchParams)
+let url = new URL(decodeURIComponent(document.location.href)).searchParams.get("id")
+console.log(url)
+main(url);
 // const errorsElement = document.getElementById('name');
 // errorsElement.innerText = "";
 
