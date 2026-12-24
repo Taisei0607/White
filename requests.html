@@ -7,37 +7,42 @@
     <link rel="stylesheet" href="requests.css">
 </head>
 <body>
-    <h1 class="title">請求状況</h1>
+    <main class="app-shell requests-page">
+        <nav class="page-navigation" aria-label="ページ移動">
+            <button class="page-back" type="button" onclick="history.back()">← 戻る</button>
+            <button class="home-button" type="button" onclick="location.href='home.html'">トップ画面に戻る</button>
+        </nav>
+        <h1 class="page-title">請求状況</h1>
+        <p class="page-description">発行した請求リンクの状況を確認できます。</p>
 
-    <div class="summary">
-        <div class="summary-card">
-            <div class="summary-label">請求中</div>
-            <div class="summary-value"><span id="unpaid-count">-</span> 件</div>
-            <div class="summary-sub"><span id="unpaid-total">-</span> 円</div>
+        <section class="summary" aria-label="請求の集計">
+            <div class="summary-card">
+                <p class="section-label">請求中</p>
+                <p class="summary-count"><span id="unpaid-count">-</span><span class="unit">件</span></p>
+                <p class="summary-total"><span id="unpaid-total">-</span><span class="currency">円</span></p>
+            </div>
+            <div class="summary-card">
+                <p class="section-label">支払い済み</p>
+                <p class="summary-count"><span id="paid-count">-</span><span class="unit">件</span></p>
+                <p class="summary-total"><span id="paid-total">-</span><span class="currency">円</span></p>
+            </div>
+        </section>
+
+        <div class="tabs" role="tablist" aria-label="請求の種類">
+            <button type="button" class="tab active" role="tab" data-kind="unpaid">請求中 <span class="tab-count" id="unpaid-tab-count"></span></button>
+            <button type="button" class="tab" role="tab" data-kind="paid">支払い済み <span class="tab-count" id="paid-tab-count"></span></button>
         </div>
-        <div class="summary-card">
-            <div class="summary-label">支払い済み</div>
-            <div class="summary-value"><span id="paid-count">-</span> 件</div>
-            <div class="summary-sub"><span id="paid-total">-</span> 円</div>
+
+        <div class="toolbar">
+            <button type="button" class="secondary-button" id="clear-all" hidden>支払い済みをすべてクリア</button>
         </div>
-    </div>
 
-    <div class="tabs" role="tablist">
-        <button type="button" class="tab active" data-kind="unpaid">請求中 <span class="tab-count" id="unpaid-tab-count"></span></button>
-        <button type="button" class="tab" data-kind="paid">支払い済み <span class="tab-count" id="paid-tab-count"></span></button>
-    </div>
+        <p id="error" class="form-error" role="alert"></p>
+        <p id="status" class="status-text" role="status"></p>
 
-    <div class="toolbar">
-        <button type="button" class="clear-all" id="clear-all" hidden>支払い済みをすべてクリア</button>
-    </div>
-
-    <div id="error" class="error"></div>
-    <div id="status" class="status"></div>
-
-    <div class="list" id="list"><p class="loading">読み込み中...</p></div>
-    <button type="button" class="toggle" id="toggle" hidden></button>
-
-    <button type="button" class="back" onclick="location.href='home.html'">トップ画面に戻る</button>
+        <section class="list" id="list" aria-live="polite"><p class="loading">読み込み中...</p></section>
+        <button type="button" class="toggle" id="toggle" hidden></button>
+    </main>
 
     <template id="item-template">
         <article class="item">
@@ -45,7 +50,7 @@
                 <span class="amount"></span>
                 <span class="badge"></span>
             </div>
-            <div class="message"></div>
+            <p class="message"></p>
             <dl class="meta">
                 <div><dt>発行日</dt><dd class="created-date"></dd></div>
                 <div><dt>発行時刻</dt><dd class="created-time"></dd></div>
@@ -53,14 +58,14 @@
             <div class="payer">
                 <img class="payer-icon" alt="">
                 <div class="payer-text">
-                    <div class="payer-name"></div>
-                    <div class="paid-at"></div>
+                    <p class="payer-name"></p>
+                    <p class="paid-at"></p>
                 </div>
-                <button type="button" class="clear">クリア</button>
+                <button type="button" class="clear secondary-button">クリア</button>
             </div>
             <div class="actions">
-                <button type="button" class="copy-link">リンクをコピー</button>
-                <a class="open-link" target="_blank" rel="noopener">リンクを開く</a>
+                <button type="button" class="copy-link secondary-button">リンクをコピー</button>
+                <a class="open-link text-link" target="_blank" rel="noopener">リンクを開く</a>
             </div>
         </article>
     </template>

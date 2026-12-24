@@ -7,44 +7,43 @@
     <link rel="stylesheet" href="request.css">
 </head>
 <body>
-    <nav class="page-navigation" aria-label="ページ移動">
-        <button class="page-back" type="button" onclick="history.back()">← 戻る</button>
-    </nav>
-    <h1 class="title">請求リンク作成</h1>
+    <main class="app-shell request-page">
+        <nav class="page-navigation" aria-label="ページ移動">
+            <button class="page-back" type="button" onclick="history.back()">← 戻る</button>
+            <button class="home-button" type="button" onclick="location.href='home.html'">トップ画面に戻る</button>
+        </nav>
+        <h1 class="page-title">請求リンク作成</h1>
+        <p class="page-description">金額とメッセージを入力すると、相手に送る請求リンクを発行できます。</p>
 
-    <form id="request-form" novalidate>
-        <h1>請求金額</h1>
-        <div class="field">
-            <input type="number" id="amount" name="amount" min="1" step="1" placeholder="金額を入力してください" required>
-            <span class="unit">円</span>
-        </div>
+        <form id="request-form" class="transfer-form" novalidate>
+            <label for="amount">請求金額</label>
+            <div class="amount-field">
+                <input id="amount" type="number" name="amount" min="1" step="1" inputmode="numeric" placeholder="金額を入力してください" required>
+                <span class="currency">円</span>
+            </div>
+            <label for="message">メッセージ（任意）</label>
+            <textarea id="message" name="message" rows="3" maxlength="200" placeholder="例：ランチ代の立替分です"></textarea>
+            <p class="field-note"><span id="message-count">0</span> / 200</p>
+            <p id="error" class="form-error" role="alert"></p>
+            <button type="submit" id="submit">請求リンクを作成する</button>
+        </form>
 
-        <h1>メッセージ(任意)</h1>
-        <textarea id="message" name="message" rows="3" maxlength="200" placeholder="例:ランチ代の立替分です"></textarea>
-        <div class="counter"><span id="message-count">0</span> / 200</div>
-
-        <div id="error" class="error"></div>
-
-        <button type="submit" id="submit">請求リンクを作成する</button>
-    </form>
-
-    <section id="result" class="result" hidden>
-        <h1>請求リンクが作成されました</h1>
-        <div class="summary">
-            <div><span class="label">請求金額</span><span id="result-amount"></span> 円</div>
-            <div id="result-message-row"><span class="label">メッセージ</span><span id="result-message"></span></div>
-        </div>
-        <div class="link-box">
-            <input type="text" id="result-link" readonly>
-            <button type="button" id="copy">コピー</button>
-        </div>
-        <div id="copy-status" class="copy-status"></div>
-        <a id="open-link" href="#" target="_blank" rel="noopener">リンクを開いて確認する</a>
-        <button type="button" id="another">続けて作成する</button>
-    </section>
-
-    <button type="button" class="back" onclick="location.href='home.html'">トップ画面に戻る</button>
-
+        <section id="result" class="result-card" aria-label="作成した請求リンク" hidden>
+            <p class="section-label">請求リンクが作成されました</p>
+            <dl class="result-summary">
+                <div><dt>請求金額</dt><dd><span id="result-amount"></span><span class="currency">円</span></dd></div>
+                <div id="result-message-row"><dt>メッセージ</dt><dd id="result-message"></dd></div>
+            </dl>
+            <label for="result-link" class="link-label">請求リンク</label>
+            <div class="link-box">
+                <input id="result-link" type="text" readonly>
+                <button type="button" id="copy" class="secondary-button">コピー</button>
+            </div>
+            <p id="copy-status" class="status-text"></p>
+            <a id="open-link" class="text-link" href="#" target="_blank" rel="noopener">リンクを開いて確認する</a>
+            <button type="button" id="another" class="primary-button">続けて作成する</button>
+        </section>
+    </main>
     <script src="request.js"></script>
 </body>
 </html>
