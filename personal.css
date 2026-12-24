@@ -55,12 +55,7 @@ button {
   margin-top: 30px;
   padding: 14px;
   font-size: 18px;
-  color: #fff;
-  background-color: #2b6cd9;
+  color: #555;
   border: none;
   cursor: pointer;
-}
-
-button:hover {
-  background-color: #1f54b0;
 }
