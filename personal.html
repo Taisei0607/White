@@ -4,21 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Personal</title>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="personal.css">
 </head>
 <body>
-    <h1>送金先</h1>
-    <img id="icon" src="human2.png.png" alt="icon">
-    <div id = "name">あ</div>
-    <h1>送金上限額</h1>
-    <div id = "balance">1</div>
-    <p>円</p>
-    <h1>送金金額</h1>
-    <input type="number" name="amount" min="1" step="1" placeholder="金額を入力してください" required><br>
-    <h1>メッセージ（任意）</h1>
-    <input type="text" name="message" placeholder="メッセージを入力してください"><br>
-    <button onclick="add_send()">送金</button>
-    
+    <main class="app-shell transfer-page">
+        <nav class="page-navigation" aria-label="ページ移動">
+            <button class="page-back" type="button" onclick="history.back()">← 戻る</button>
+            <button class="home-button" type="button" onclick="location.href='home.html'">トップ画面に戻る</button>
+        </nav>
+        <h1 class="page-title">送金先</h1>
+        <section class="recipient-card" aria-label="送金先">
+            <img id="icon" src="human2.png.png" alt="">
+            <div id="name">あ</div>
+        </section>
+        <section class="limit-card" aria-label="送金上限額">
+            <p class="section-label">送金上限額</p>
+            <p class="limit-amount"><span id="balance">1</span><span class="currency">円</span></p>
+        </section>
+        <form class="transfer-form" onsubmit="add_send(); return false;">
+            <label for="amount">送金金額</label>
+            <div class="amount-field">
+                <input id="amount" type="number" name="amount" min="1" step="1" placeholder="金額を入力してください" required>
+                <span class="currency">円</span>
+            </div>
+            <label for="message">メッセージ（任意）</label>
+            <input id="message" type="text" name="message" placeholder="メッセージを入力してください">
+            <button type="submit">送金する</button>
+        </form>
+    </main>
 
     <script src = "tsunagu.js"></script>
 
