@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay</title>
+    <link rel="stylesheet" href="personal.css">
+    <style>
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        font-size: 18px;
+        border: 1px solid #ccc;
+        background-color: #fff;
+      }
+      #payer-balance { margin-top: 6px; font-size: 14px; color: #555; }
+      #error { margin-top: 12px; color: #c0392b; font-size: 14px; min-height: 1.2em; }
+      #paid-notice { margin-top: 12px; color: #2e7d32; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>請求元</h1>
+    <img id="icon" src="" alt="icon">
+    <div id="name"></div>
+    <h1>請求金額</h1>
+    <div id="balance"></div>
+    <p>円</p>
+    <h1>メッセージ</h1>
+    <div id="message">(なし)</div>
+
+    <h1>支払う人</h1>
+    <select id="payer" disabled>
+        <option value="">読み込み中...</option>
+    </select>
+    <div id="payer-balance"></div>
+
+    <div id="paid-notice" hidden></div>
+    <div id="error"></div>
+    <div id="btn">
+        <button type="button" id="pay" disabled="disabled">支払う</button>
+    </div>
+
+    <script src="pay.js"></script>
+</body>
+</html>
