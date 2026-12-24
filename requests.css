@@ -64,6 +64,44 @@ h1.title {
   border-bottom-color: #555;
 }
 
+.tab-count {
+  font-size: 12px;
+  color: #777;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  min-height: 28px;
+}
+
+.clear-all {
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 14px;
+  background: none;
+  border: 1px dashed #aaa;
+  border-radius: 8px;
+  color: #333;
+  cursor: pointer;
+}
+
+.status {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #2e7d32;
+  min-height: 1.2em;
+}
+
 .error {
   margin-top: 12px;
   color: #c0392b;
@@ -160,6 +198,17 @@ h1.title {
   border-top: 1px dashed #ddd;
 }
 
+.payer-text {
+  flex: 1;
+}
+
+.payer .clear {
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .payer-icon {
   width: 40px;
   height: 40px;
@@ -192,13 +241,6 @@ h1.title {
 
 .actions a {
   font-size: 13px;
-}
-
-.copy-status {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #2e7d32;
-  min-height: 1.2em;
 }
 
 .back {
