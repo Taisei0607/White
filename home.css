@@ -1,75 +1,200 @@
 @charset "UTF-8";
 
+* {
+  box-sizing: border-box;
+}
+
 body {
-  margin: 24px;
-  color: #222;
-  font-family: sans-serif;
-}
-
-.user-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  vertical-align: middle;
-}
-
-.name {
-  display: inline-block;
-  margin-left: 10px;
-  font-size: 20px;
-  vertical-align: middle;
-}
-
-.numbers,
-.balance {
-  margin: 24px 0 8px;
-  font-size: 14px;
-}
-
-.account-numbers {
+  min-height: 100vh;
   margin: 0;
-  font-size: 18px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+
+.app-shell {
+  width: min(100%, 520px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 36px 24px;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+}
+
+.page-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.page-back {
+  display: inline-flex;
+  width: auto;
+  min-height: 42px;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-back:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.page-back:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.home-button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-button:hover {
+  background: #1d4ed8;
+}
+
+.home-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e2e8f0;
+}
+
+.profile-details {
+  min-width: 0;
+}
+
+.account-label,
+.section-label {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-number {
+  margin: 4px 0 0;
+  color: #334155;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.user-name {
+  margin: 6px 0 0;
+  font-size: 22px;
+  line-height: 1.35;
 }
 
 .balance-card {
-  margin-top: 24px;
-  padding: 16px;
-  border-radius: 8px;
-  background-color: #f0f0f0;
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 18px;
+  background: #eff6ff;
 }
 
 .balance-amount {
-  display: inline-block;
-  margin: 0;
-  font-size: 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: #163b67;
 }
 
-.yen {
-  display: inline-block;
-  margin-left: 4px;
+#balance {
+  font-size: clamp(30px, 8vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.currency {
   font-size: 16px;
+  font-weight: 600;
+}
+
+.action-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
 }
 
 .btn {
   display: flex;
+  min-height: 64px;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 28px;
-  padding: 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #f0f0f0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
   font-size: 16px;
+  font-weight: 600;
   text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
 }
 
 .btn-icon {
   width: 24px;
   height: 24px;
+  flex: 0 0 auto;
   object-fit: contain;
 }
 
 .btn-icon:last-child {
+  width: 18px;
+  height: 18px;
   margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 28px 20px;
+    box-shadow: none;
+  }
 }
