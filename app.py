@@ -22,6 +22,7 @@ def init_db():
                 status TEXT NOT NULL DEFAULT 'unpaid',
                 paid_by INTEGER,
                 paid_at TEXT,
+                cleared_at TEXT,
                 FOREIGN KEY(from_id) REFERENCES user(id),
                 FOREIGN KEY(paid_by) REFERENCES user(id)
             )
@@ -32,6 +33,7 @@ def init_db():
             "status TEXT NOT NULL DEFAULT 'unpaid'",
             "paid_by INTEGER",
             "paid_at TEXT",
+            "cleared_at TEXT",
         ):
             if column_def.split()[0] not in existing_columns:
                 conn.execute(f'ALTER TABLE payment_request ADD COLUMN {column_def}')
@@ -139,6 +141,81 @@ def create_request():
         )
         request_id = cur.lastrowid
     return {"request_id": request_id}, 201
+
+
+# 発行した請求リンクの一覧を取得する(支払った人の情報付き、新しい順)
+@app.route('/requests', methods=['GET'])
+def list_requests():
+    try:
+        from_id = int(request.args.get('from_id'))
+    except (TypeError, ValueError):
+        return {"error": "from_id は整数で指定してください。"}, 400
+    status = request.args.get('status')
+    if status not in (None, '', 'unpaid', 'paid'):
+        return {"error": "status は unpaid か paid を指定してください。"}, 400
+
+    sql = """
+        SELECT r.request_id, r.amount, r.message, r.created_at, r.status,
+               r.paid_by, p.name, p.icon, r.paid_at
+        FROM payment_request r
+        LEFT JOIN user p ON p.id = r.paid_by
+        WHERE r.from_id = ? AND r.cleared_at IS NULL
+    """
+    params = [from_id]
+    if status:
+        sql += ' AND r.status = ?'
+        params.append(status)
+    sql += ' ORDER BY r.created_at DESC, r.request_id DESC'
+
+    conn = get_db()
+    rows = conn.execute(sql, params).fetchall()
+    colums = ["request_id", "amount", "message", "created_at", "status",
+              "paid_by", "paid_by_name", "paid_by_icon", "paid_at"]
+    return [dict(zip(colums, row)) for row in rows]
+
+
+# 支払い済みの請求を一覧から消す(記録は残し、cleared_at を付けて非表示にする)
+@app.route('/request/<int:request_id>/clear', methods=['POST'])
+def clear_request(request_id):
+    conn = get_db()
+    row = conn.execute(
+        'SELECT status, cleared_at FROM payment_request WHERE request_id = ?',
+        (request_id,)
+    ).fetchone()
+    if row is None:
+        return {"error": "請求が見つかりません。"}, 404
+    status, cleared_at = row
+    if status != 'paid':
+        return {"error": "支払い済みの請求のみクリアできます。"}, 400
+    if cleared_at:
+        return {"request_id": request_id, "cleared_at": cleared_at}
+    now = datetime.now().isoformat(timespec='seconds')
+    with conn:
+        conn.execute(
+            'UPDATE payment_request SET cleared_at = ? WHERE request_id = ?',
+            (now, request_id)
+        )
+    return {"request_id": request_id, "cleared_at": now}
+
+
+# 支払い済みの請求をまとめてクリアする
+@app.route('/requests/clear', methods=['POST'])
+def clear_paid_requests():
+    data = request.get_json(silent=True) or {}
+    try:
+        from_id = int(data.get('from_id'))
+    except (TypeError, ValueError):
+        return {"error": "from_id は整数で指定してください。"}, 400
+    now = datetime.now().isoformat(timespec='seconds')
+    conn = get_db()
+    with conn:
+        cur = conn.execute(
+            "UPDATE payment_request SET cleared_at = ? "
+            "WHERE from_id = ? AND status = 'paid' AND cleared_at IS NULL",
+            (now, from_id)
+        )
+        cleared = cur.rowcount
+    return {"cleared": cleared}
 
 
 # 請求リンクの内容を取得する
