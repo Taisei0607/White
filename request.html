@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request</title>
+    <link rel="stylesheet" href="request.css">
+</head>
+<body>
+    <h1 class="title">請求リンク作成</h1>
+
+    <form id="request-form" novalidate>
+        <h1>請求金額</h1>
+        <div class="field">
+            <input type="number" id="amount" name="amount" min="1" step="1" placeholder="金額を入力してください" required>
+            <span class="unit">円</span>
+        </div>
+
+        <h1>メッセージ(任意)</h1>
+        <textarea id="message" name="message" rows="3" maxlength="200" placeholder="例:ランチ代の立替分です"></textarea>
+        <div class="counter"><span id="message-count">0</span> / 200</div>
+
+        <div id="error" class="error"></div>
+
+        <button type="submit" id="submit">請求リンクを作成する</button>
+    </form>
+
+    <section id="result" class="result" hidden>
+        <h1>請求リンクが作成されました</h1>
+        <div class="summary">
+            <div><span class="label">請求金額</span><span id="result-amount"></span> 円</div>
+            <div id="result-message-row"><span class="label">メッセージ</span><span id="result-message"></span></div>
+        </div>
+        <div class="link-box">
+            <input type="text" id="result-link" readonly>
+            <button type="button" id="copy">コピー</button>
+        </div>
+        <div id="copy-status" class="copy-status"></div>
+        <a id="open-link" href="#" target="_blank" rel="noopener">リンクを開いて確認する</a>
+        <button type="button" id="another">続けて作成する</button>
+    </section>
+
+    <button type="button" class="back" onclick="location.href='home.html'">トップ画面に戻る</button>
+
+    <script src="request.js"></script>
+</body>
+</html>
