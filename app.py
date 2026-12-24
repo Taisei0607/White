@@ -1,71 +1,119 @@
 import os
 import sqlite3
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, g, jsonify, render_template, request, redirect, url_for
 from flask_cors import CORS
 
-conn = sqlite3.connect('account.db', check_same_thread=False)
+# app.py と同じフォルダの account.db を使う(起動時のカレントディレクトリに依存しない)
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'account.db')
 
-cursol = conn.cursor()
-cursol.execute('''
-    CREATE TABLE IF NOT EXISTS payment_request(
-        request_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-        from_id INTEGER NOT NULL,
-        amount INTEGER NOT NULL,
-        message TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'unpaid',
-        paid_by INTEGER,
-        paid_at TEXT,
-        FOREIGN KEY(from_id) REFERENCES user(id),
-        FOREIGN KEY(paid_by) REFERENCES user(id)
-    )
-''')
-# 既に作成済みのテーブルに列が無ければ追加する
-existing_columns = {row[1] for row in cursol.execute('PRAGMA table_info(payment_request)')}
-for column_def in (
-    "status TEXT NOT NULL DEFAULT 'unpaid'",
-    "paid_by INTEGER",
-    "paid_at TEXT",
-):
-    if column_def.split()[0] not in existing_columns:
-        cursol.execute(f'ALTER TABLE payment_request ADD COLUMN {column_def}')
-conn.commit()
+
+def init_db():
+    """起動時に必要なテーブル・列を用意する"""
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS payment_request(
+                request_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                from_id INTEGER NOT NULL,
+                amount INTEGER NOT NULL,
+                message TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'unpaid',
+                paid_by INTEGER,
+                paid_at TEXT,
+                FOREIGN KEY(from_id) REFERENCES user(id),
+                FOREIGN KEY(paid_by) REFERENCES user(id)
+            )
+        ''')
+        # 既に作成済みのテーブルに列が無ければ追加する
+        existing_columns = {row[1] for row in conn.execute('PRAGMA table_info(payment_request)')}
+        for column_def in (
+            "status TEXT NOT NULL DEFAULT 'unpaid'",
+            "paid_by INTEGER",
+            "paid_at TEXT",
+        ):
+            if column_def.split()[0] not in existing_columns:
+                conn.execute(f'ALTER TABLE payment_request ADD COLUMN {column_def}')
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_db():
+    """リクエストごとに 1 つの DB 接続を返す。
+    1 つのカーソルを全リクエストで共有すると、同時アクセス時に
+    'Recursive use of cursors not allowed' になるため、接続は共有しない。"""
+    if 'db' not in g:
+        g.db = sqlite3.connect(DB_PATH)
+    return g.db
+
+
+init_db()
 app = Flask(__name__, instance_relative_config=True)
 CORS(app)
 
+
+@app.teardown_appcontext
+def close_db(exception):
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
+
+
 @app.route('/')
 def hello():
-    cursol.execute('SELECT id, name, icon, balance FROM user')
-    rows = cursol.fetchall()
-    colums = ["id","name","icon","balance"]
+    conn = get_db()
+    rows = conn.execute('SELECT id, name, icon, balance FROM user').fetchall()
+    colums = ["id", "name", "icon", "balance"]
     records = [dict(zip(colums, row)) for row in rows]
     return records
 
 
-
-@app.route('/add_send', methods=['GET', 'POST'])
+@app.route('/add_send', methods=['POST'])
 def add_send():
-    cursol.execute('SELECT * FROM deal_history')
-    rows = cursol.fetchall()
-    print(rows)
-    cursol.execute('INSERT INTO deal_history(from_id, to_id, date, amount, message) VALUES (10001, 10002, 2023-01-01, 2000, "test")')
-    conn.commit()
-    return "ok"
-    
-    # if request.method == 'GET':
-    #     return render_template('personal.html')
-    # if request.method == 'POST':
-    #     employee = Employee(
-    #         from_id='Tanaka',
-    #         to_id="aaa@aa.com",
-    #         date="2023-01-01",
-    #         amount="2000",
-    #         message="test"
-    #     )
-    #     db.session.add(employee)
-    #     db.session.commit()
-    #     return redirect(url_for('index'))
+    payload = request.get_json(silent=True)
+    amount = payload.get('amount') if isinstance(payload, dict) else None
+    to_id = payload.get('to_id') if isinstance(payload, dict) else None
+    message = payload.get('message', '') if isinstance(payload, dict) else None
+    if type(amount) is not int or amount <= 0 or amount > 9223372036854775807:
+        return jsonify({"error": "amount must be a positive integer"}), 400
+    if type(to_id) is not int or to_id <= 0:
+        return jsonify({"error": "to_id must be a positive integer"}), 400
+    if not isinstance(message, str):
+        return jsonify({"error": "message must be a string"}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM user WHERE id = ?", (to_id,))
+    if cur.fetchone() is None:
+        return jsonify({"error": "recipient was not found"}), 400
+
+    with conn:
+        cur.execute(
+            "UPDATE user SET balance = balance - ? "
+            "WHERE id = ? AND balance >= ?",
+            (amount, 10001, amount),
+        )
+        if cur.rowcount != 1:
+            conn.rollback()
+            return jsonify({"error": "送金元の残高が不足しています。"}), 400
+
+        cur.execute(
+            "UPDATE user SET balance = balance + ? "
+            "WHERE id = ? AND balance <= ?",
+            (amount, to_id, 9223372036854775807 - amount),
+        )
+        if cur.rowcount != 1:
+            conn.rollback()
+            return jsonify({"error": "受取先の残高を更新できません。"}), 400
+
+        cur.execute(
+            "INSERT INTO deal_history(from_id, to_id, date, amount, message) "
+            "VALUES (?, ?, date('now'), ?, ?)",
+            (10001, to_id, amount, message),
+        )
+    return jsonify({"message": "ok"})
 
 
 # 請求リンクを作成する
@@ -83,18 +131,21 @@ def create_request():
     if len(message) > 200:
         return {"error": "メッセージは 200 文字以内で入力してください。"}, 400
 
-    cursol.execute(
-        'INSERT INTO payment_request(from_id, amount, message, created_at) VALUES (?, ?, ?, ?)',
-        (from_id, amount, message, datetime.now().isoformat(timespec='seconds'))
-    )
-    conn.commit()
-    return {"request_id": cursol.lastrowid}, 201
+    conn = get_db()
+    with conn:
+        cur = conn.execute(
+            'INSERT INTO payment_request(from_id, amount, message, created_at) VALUES (?, ?, ?, ?)',
+            (from_id, amount, message, datetime.now().isoformat(timespec='seconds'))
+        )
+        request_id = cur.lastrowid
+    return {"request_id": request_id}, 201
 
 
 # 請求リンクの内容を取得する
 @app.route('/request/<int:request_id>', methods=['GET'])
 def get_request(request_id):
-    cursol.execute(
+    conn = get_db()
+    row = conn.execute(
         """
         SELECT r.request_id, r.from_id, u.name, u.icon, r.amount, r.message, r.created_at,
                r.status, r.paid_by, r.paid_at
@@ -103,8 +154,7 @@ def get_request(request_id):
         WHERE r.request_id = ?
         """,
         (request_id,)
-    )
-    row = cursol.fetchone()
+    ).fetchone()
     if row is None:
         return {"error": "請求が見つかりません。"}, 404
     colums = ["request_id", "from_id", "name", "icon", "amount", "message", "created_at",
@@ -121,11 +171,11 @@ def pay_request(request_id):
     except (TypeError, ValueError):
         return {"error": "payer_id は整数で指定してください。"}, 400
 
-    cursol.execute(
+    conn = get_db()
+    req = conn.execute(
         'SELECT from_id, amount, message, status FROM payment_request WHERE request_id = ?',
         (request_id,)
-    )
-    req = cursol.fetchone()
+    ).fetchone()
     if req is None:
         return {"error": "請求が見つかりません。"}, 404
     from_id, amount, message, status = req
@@ -134,39 +184,34 @@ def pay_request(request_id):
     if payer_id == from_id:
         return {"error": "自分自身の請求には支払えません。"}, 400
 
-    cursol.execute('SELECT balance FROM user WHERE id = ?', (payer_id,))
-    payer = cursol.fetchone()
+    payer = conn.execute('SELECT balance FROM user WHERE id = ?', (payer_id,)).fetchone()
     if payer is None:
         return {"error": "支払うユーザーが見つかりません。"}, 404
     if payer[0] < amount:
         return {"error": "残高が不足しています。"}, 400
 
     now = datetime.now().isoformat(timespec='seconds')
-    try:
-        cursol.execute('BEGIN')
-        cursol.execute('UPDATE user SET balance = balance - ? WHERE id = ?', (amount, payer_id))
-        cursol.execute('UPDATE user SET balance = balance + ? WHERE id = ?', (amount, from_id))
-        cursol.execute(
+    # with conn: で囲むと、途中で例外が出た場合は自動でロールバックされる
+    with conn:
+        conn.execute('UPDATE user SET balance = balance - ? WHERE id = ?', (amount, payer_id))
+        conn.execute('UPDATE user SET balance = balance + ? WHERE id = ?', (amount, from_id))
+        conn.execute(
             'INSERT INTO deal_history(from_id, to_id, date, amount, message) VALUES (?, ?, ?, ?, ?)',
             (payer_id, from_id, now, amount, message)
         )
-        cursol.execute(
+        conn.execute(
             "UPDATE payment_request SET status = 'paid', paid_by = ?, paid_at = ? WHERE request_id = ?",
             (payer_id, now, request_id)
         )
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
 
-    cursol.execute('SELECT balance FROM user WHERE id = ?', (payer_id,))
+    payer_balance = conn.execute('SELECT balance FROM user WHERE id = ?', (payer_id,)).fetchone()[0]
     return {
         "request_id": request_id,
         "status": "paid",
         "paid_by": payer_id,
         "paid_at": now,
         "amount": amount,
-        "payer_balance": cursol.fetchone()[0],
+        "payer_balance": payer_balance,
     }
 
 
