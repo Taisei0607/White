@@ -29,10 +29,15 @@ async function main(id) {
       iconElement.src = a[i].icon;
       const nameElement = document.getElementById('name');
       nameElement.innerText = a[i].name;
-      const balanceElement = document.getElementById('balance');
-      balanceElement.innerText = a[i].balance;
     }
-    }
+  }
+
+  const sender = a.find((account) => account.id === 10001);
+  if (!sender) {
+    throw new Error("Account 10001 was not found");
+  }
+  const balanceElement = document.getElementById('balance');
+  balanceElement.innerText = sender.balance;
 }
 
 async function add_send() {

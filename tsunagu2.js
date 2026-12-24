@@ -7,7 +7,7 @@ async function populate() {
   const superHeroes = await response.json();
   console.log(superHeroes);
 
-  for (let i = 0; i < superHeroes.length; i++) {
+  for (let i = 1; i < superHeroes.length; i++) {
     let name = document.getElementById("name"+i);
       name.innerHTML = superHeroes[i].name
     let icon = document.getElementById("icon"+i);
