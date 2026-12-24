@@ -14,8 +14,11 @@
     <div id = "balance">1</div>
     <p>円</p>
     <h1>送金金額</h1>
-    <input type="number" name="amount" placeholder="金額を入力してください">
-    <button onclick="location.href='list.html'">送金</button>
+    <input type="number" name="amount" min="1" step="1" placeholder="金額を入力してください" required><br>
+    <h1>メッセージ（任意）</h1>
+    <input type="text" name="message" placeholder="メッセージを入力してください"><br>
+    <button onclick="add_send()">送金</button>
+    
 
     <script src = "tsunagu.js"></script>
 
