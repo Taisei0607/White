@@ -1,7 +1,75 @@
-p {
-color: orange;
+@charset "UTF-8";
+
+body {
+  margin: 24px;
+  color: #222;
+  font-family: sans-serif;
 }
 
-.numbers {
- color:blue;
+.user-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.name {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 20px;
+  vertical-align: middle;
+}
+
+.numbers,
+.balance {
+  margin: 24px 0 8px;
+  font-size: 14px;
+}
+
+.account-numbers {
+  margin: 0;
+  font-size: 18px;
+}
+
+.balance-card {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+}
+
+.balance-amount {
+  display: inline-block;
+  margin: 0;
+  font-size: 24px;
+}
+
+.yen {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 16px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0f0f0;
+  font-size: 16px;
+  text-align: left;
+}
+
+.btn-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.btn-icon:last-child {
+  margin-left: auto;
 }
