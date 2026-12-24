@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requests</title>
+    <link rel="stylesheet" href="requests.css">
+</head>
+<body>
+    <h1 class="title">請求状況</h1>
+
+    <div class="summary">
+        <div class="summary-card">
+            <div class="summary-label">請求中</div>
+            <div class="summary-value"><span id="unpaid-count">-</span> 件</div>
+            <div class="summary-sub"><span id="unpaid-total">-</span> 円</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">支払い済み</div>
+            <div class="summary-value"><span id="paid-count">-</span> 件</div>
+            <div class="summary-sub"><span id="paid-total">-</span> 円</div>
+        </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-filter="all">すべて</button>
+        <button type="button" class="tab" data-filter="unpaid">請求中</button>
+        <button type="button" class="tab" data-filter="paid">支払い済み</button>
+    </div>
+
+    <div id="error" class="error"></div>
+    <div id="list" class="list">
+        <p class="loading">読み込み中...</p>
+    </div>
+
+    <div id="copy-status" class="copy-status"></div>
+
+    <button type="button" class="back" onclick="location.href='home.html'">トップ画面に戻る</button>
+
+    <template id="item-template">
+        <article class="item">
+            <div class="item-header">
+                <span class="amount"></span>
+                <span class="badge"></span>
+            </div>
+            <div class="message"></div>
+            <dl class="meta">
+                <div><dt>発行日</dt><dd class="created-date"></dd></div>
+                <div><dt>発行時刻</dt><dd class="created-time"></dd></div>
+            </dl>
+            <div class="payer">
+                <img class="payer-icon" alt="">
+                <div class="payer-text">
+                    <div class="payer-name"></div>
+                    <div class="paid-at"></div>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" class="copy-link">リンクをコピー</button>
+                <a class="open-link" target="_blank" rel="noopener">リンクを開く</a>
+            </div>
+        </article>
+    </template>
+
+    <script src="requests.js"></script>
+</body>
+</html>
