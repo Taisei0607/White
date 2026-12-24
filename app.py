@@ -141,6 +141,37 @@ def create_request():
     return {"request_id": request_id}, 201
 
 
+# 発行した請求リンクの一覧を取得する(支払った人の情報付き、新しい順)
+@app.route('/requests', methods=['GET'])
+def list_requests():
+    try:
+        from_id = int(request.args.get('from_id'))
+    except (TypeError, ValueError):
+        return {"error": "from_id は整数で指定してください。"}, 400
+    status = request.args.get('status')
+    if status not in (None, '', 'unpaid', 'paid'):
+        return {"error": "status は unpaid か paid を指定してください。"}, 400
+
+    sql = """
+        SELECT r.request_id, r.amount, r.message, r.created_at, r.status,
+               r.paid_by, p.name, p.icon, r.paid_at
+        FROM payment_request r
+        LEFT JOIN user p ON p.id = r.paid_by
+        WHERE r.from_id = ?
+    """
+    params = [from_id]
+    if status:
+        sql += ' AND r.status = ?'
+        params.append(status)
+    sql += ' ORDER BY r.created_at DESC, r.request_id DESC'
+
+    conn = get_db()
+    rows = conn.execute(sql, params).fetchall()
+    colums = ["request_id", "amount", "message", "created_at", "status",
+              "paid_by", "paid_by_name", "paid_by_icon", "paid_at"]
+    return [dict(zip(colums, row)) for row in rows]
+
+
 # 請求リンクの内容を取得する
 @app.route('/request/<int:request_id>', methods=['GET'])
 def get_request(request_id):
